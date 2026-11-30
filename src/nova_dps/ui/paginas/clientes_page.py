@@ -10,7 +10,7 @@ class ClientesPage(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self.setObjectName("ClientesPage")
-        self.id_em_edicao = None # None = modo novo; int = modo edição
+        self.id_em_edicao = None
         self.init_ui()
 
     def init_ui(self):
@@ -23,12 +23,10 @@ class ClientesPage(QWidget):
         layout.addWidget(title)
         layout.addWidget(subtitle)
 
-        # Indicador de modo (Novo vs Edição)
         self.lbl_modo = CaptionLabel("Modo: Novo Cadastro de Cliente (Clique 2x na tabela para editar)", self)
         self.lbl_modo.setStyleSheet("color: #0078D4; font-weight: bold;")
         layout.addWidget(self.lbl_modo)
 
-        # Linha 1 de Campos
         form_row1 = QHBoxLayout()
         form_row1.setSpacing(10)
         self.txt_nome = LineEdit(self)
@@ -46,7 +44,6 @@ class ClientesPage(QWidget):
         form_row1.addWidget(self.txt_email, 2)
         layout.addLayout(form_row1)
 
-        # Linha 2 de Campos + Botões de Ação
         form_row2 = QHBoxLayout()
         form_row2.setSpacing(10)
         self.txt_endereco = LineEdit(self)
@@ -70,7 +67,6 @@ class ClientesPage(QWidget):
         form_row2.addWidget(self.btn_cancelar, 1)
         layout.addLayout(form_row2)
 
-        # Tabela
         self.tabela = TableWidget(self)
         self.tabela.setBorderVisible(True)
         self.tabela.setBorderRadius(8)
@@ -88,7 +84,6 @@ class ClientesPage(QWidget):
         id_str = self.tabela.item(row, 0).text().replace("#", "")
         self.id_em_edicao = int(id_str)
 
-        # Puxar dados da linha selecionada para os campos
         self.txt_nome.setText(self.tabela.item(row, 1).text())
         cpf_txt = self.tabela.item(row, 2).text()
         self.txt_cpf.setText(cpf_txt if cpf_txt != '-' else "")
@@ -99,7 +94,6 @@ class ClientesPage(QWidget):
         self.txt_bairro.setText(bairro_txt if bairro_txt != '-' else "")
         self.txt_cidade.setText(self.tabela.item(row, 6).text())
 
-        # Atualizar estado visual para MODO EDIÇÃO
         self.lbl_modo.setText(f"Modo: Editando Cliente #{self.id_em_edicao} ({self.txt_nome.text()})")
         self.lbl_modo.setStyleSheet("color: #D83B01; font-weight: bold;")
         self.btn_salvar.setText("Atualizar Dados")
@@ -130,7 +124,6 @@ class ClientesPage(QWidget):
         bairro = self.txt_bairro.text().strip()
         cidade = self.txt_cidade.text().strip() or "São Paulo"
         
-        # Validações
         if not nome or len(nome) < 3:
             InfoBar.warning(title="Nome Inválido", content="Informe o nome completo (mínimo 3 letras).", orient=InfoBarPosition.TOP, parent=self)
             return
@@ -146,7 +139,6 @@ class ClientesPage(QWidget):
 
         try:
             if self.id_em_edicao:
-                # ATUALIZAÇÃO
                 CrudService.atualizar_cliente(self.id_em_edicao, nome, cpf, tel, email, endereco, bairro, cidade)
                 InfoBar.success(
                     title="Dados Atualizados com Sucesso!",
@@ -156,7 +148,6 @@ class ClientesPage(QWidget):
                     parent=self
                 )
             else:
-                # NOVO CADASTRO
                 CrudService.salvar_cliente(nome, cpf, tel, email, endereco, bairro, cidade)
                 InfoBar.success(
                     title="Cliente Cadastrado!",

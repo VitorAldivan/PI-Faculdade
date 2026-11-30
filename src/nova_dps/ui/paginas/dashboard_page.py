@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QHeaderView, QScrollArea
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QHeaderView, QScrollArea, QTableWidgetItem
 from qfluentwidgets import (
     CardWidget, TableWidget, PrimaryPushButton, PushButton,
     FluentIcon as FIF, TitleLabel, SubtitleLabel, CaptionLabel, InfoBar, InfoBarPosition
@@ -21,18 +21,15 @@ class DashboardPage(QScrollArea):
         layout.setContentsMargins(36, 24, 36, 24)
         layout.setSpacing(20)
 
-        # Cabeçalho
         title = TitleLabel("Painel Executivo & Indicadores", self.container)
         subtitle = CaptionLabel("Visão operacional e financeira em tempo real da assistência técnica (Visualizações gráficas centralizadas no Power BI)", self.container)
         layout.addWidget(title)
         layout.addWidget(subtitle)
 
-        # Linha de KPIs
         self.kpis_layout = QHBoxLayout()
         self.kpis_layout.setSpacing(16)
         layout.addLayout(self.kpis_layout)
 
-        # Fila de Serviços
         sec_title = SubtitleLabel("Fila de Serviços Pendentes (Ordenada por tempo de espera)", self.container)
         layout.addWidget(sec_title)
 
@@ -46,7 +43,6 @@ class DashboardPage(QScrollArea):
         self.tabela.setMinimumHeight(380)
         layout.addWidget(self.tabela)
 
-        # Barra de Ações (Atualizar, Gerar Relatório PDF e Exportar para Power BI)
         btn_layout = QHBoxLayout()
         btn_layout.setSpacing(12)
 
@@ -97,13 +93,11 @@ class DashboardPage(QScrollArea):
     def carregar_dados(self):
         kpis = DashboardService.obter_kpis()
 
-        # Limpar cards anteriores
         while self.kpis_layout.count():
             item = self.kpis_layout.takeAt(0)
             if item.widget():
                 item.widget().deleteLater()
 
-        # Adicionar cards modernos
         cards_data = [
             ("Chamados Ativos", str(kpis["pedidos_abertos"]), FIF.ACCEPT_MEDIUM),
             ("Total de Pedidos", str(kpis["total_pedidos"]), FIF.HISTORY),
@@ -123,11 +117,9 @@ class DashboardPage(QScrollArea):
             c_layout.addWidget(lbl_valor)
             self.kpis_layout.addWidget(card)
 
-        # Carregar tabela da fila
         fila = DashboardService.fila_servicos_pendentes()
         self.tabela.setRowCount(len(fila))
         for row_idx, item in enumerate(fila):
-            from PySide6.QtWidgets import QTableWidgetItem
             self.tabela.setItem(row_idx, 0, QTableWidgetItem(f"#{item['id_pedido']}"))
             self.tabela.setItem(row_idx, 1, QTableWidgetItem(str(item['cliente'])))
             self.tabela.setItem(row_idx, 2, QTableWidgetItem(str(item['telefone'])))

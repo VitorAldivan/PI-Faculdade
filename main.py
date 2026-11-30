@@ -1,7 +1,6 @@
 import sys
 import os
 
-# Garantir PYTHONPATH no diretório raiz
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
 from PySide6.QtWidgets import QApplication
@@ -24,7 +23,6 @@ class MainWindow(FluentWindow):
         self.setWindowTitle("Nova DPS Informática - Sistema de Gestão & BI v2.0")
         self.resize(1280, 800)
 
-        # Iniciar páginas
         self.dashboard_page = DashboardPage(self)
         self.clientes_page = ClientesPage(self)
         self.pedidos_page = PedidosPage(self)
@@ -35,7 +33,6 @@ class MainWindow(FluentWindow):
         self.init_navigation()
 
     def init_navigation(self):
-        # Adicionar itens de navegação lateral com ícones Fluent
         self.addSubInterface(self.dashboard_page, FIF.SPEED_HIGH, "Painel & Indicadores")
         self.addSubInterface(self.pedidos_page, FIF.TILES, "Ordens de Serviço")
         self.addSubInterface(self.clientes_page, FIF.PEOPLE, "Clientes")
@@ -43,7 +40,6 @@ class MainWindow(FluentWindow):
         self.addSubInterface(self.pecas_page, FIF.APPLICATION, "Peças & Estoque")
         self.addSubInterface(self.pagamentos_page, FIF.SHOPPING_CART, "Financeiro")
 
-        # Configurar tema moderno
         setTheme(Theme.AUTO)
 
 def main():
