@@ -23,7 +23,6 @@ def get_database():
         _client = mongomock.MongoClient()
         _db = _client["assistencia_tecnica"]
         
-    inicializar_dados(_db)
     return _db
 
 def inicializar_dados(db):
