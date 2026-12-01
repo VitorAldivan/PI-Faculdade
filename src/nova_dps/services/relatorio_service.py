@@ -37,12 +37,10 @@ class RelatorioPdfService:
             spaceAfter=15
         )
         
-        # Cabeçalho
         elementos.append(Paragraph("<b>NOVA DPS INFORMÁTICA</b>", titulo_estilo))
         elementos.append(Paragraph(f"Relatório Executivo e Operacional · Gerado em: {datetime.now().strftime('%d/%m/%Y às %H:%M')}", subtitulo_estilo))
         elementos.append(Spacer(1, 10))
 
-        # Seção 1: Indicadores Chave (KPIs)
         kpis = DashboardService.obter_kpis()
         elementos.append(Paragraph("<b>1. Resumo de Indicadores e Desempenho Financeiro</b>", estilos['Heading2']))
         elementos.append(Spacer(1, 6))
@@ -70,11 +68,10 @@ class RelatorioPdfService:
         elementos.append(tabela_kpis)
         elementos.append(Spacer(1, 20))
 
-        # Seção 2: Fila de Serviços Pendentes
         elementos.append(Paragraph("<b>2. Fila Operacional de Serviços (Ordenada por tempo de espera)</b>", estilos['Heading2']))
         elementos.append(Spacer(1, 6))
 
-        fila = DashboardService.fila_servicos_pendentes()[:10] # Top 10 mais urgentes
+        fila = DashboardService.fila_servicos_pendentes()[:10]
         dados_fila = [["OS", "Cliente", "Equipamento", "Reparo Previsto", "Status"]]
         
         for item in fila:
@@ -99,7 +96,6 @@ class RelatorioPdfService:
         elementos.append(tabela_fila)
         elementos.append(Spacer(1, 20))
 
-        # Rodapé Institucional
         elementos.append(Paragraph(
             "<font size=8 color='#777777'>Documento emitido automaticamente pelo Sistema de Gestão Nova DPS Informática · Projeto Integrador I - FATEC Ipiranga</font>",
             estilos['Normal']

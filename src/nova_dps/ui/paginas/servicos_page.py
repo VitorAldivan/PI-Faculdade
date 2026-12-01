@@ -40,7 +40,6 @@ class ServicosPage(QWidget):
             self.tabela.setItem(row_idx, 4, QTableWidgetItem(str(s['tipo_reparo'])))
             self.tabela.setItem(row_idx, 5, QTableWidgetItem(f"R$ {float(s['valor_mao_de_obra']):,.2f}"))
             
-            # ComboBox Interativo com 3 opções
             cb_status = ComboBox(self)
             cb_status.addItems(["Pendente", "Em Andamento", "Finalizado"])
             
