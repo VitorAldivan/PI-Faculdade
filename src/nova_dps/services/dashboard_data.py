@@ -1,8 +1,9 @@
 import re
 import unicodedata
+
 import pandas as pd
-from sqlalchemy import text
-from src.nova_dps.infra.database import engine
+
+from src.nova_dps.infra.mongodb import banco_mongodb
 
 # Palavras-chave sem acento e em minúsculas. A primeira categoria que casar vence.
 CATEGORIAS = {
@@ -13,6 +14,9 @@ CATEGORIAS = {
     "CAT-08 Vídeo e imagem": ["tela", "imagem", "video", "flat"],
     "CAT-09 Armazenamento": ["ssd", "hd", "lentidao", "nao inicializa"],
 }
+
+# Status que indicam orçamento aprovado (entra na mediana por reparo).
+STATUS_APROVADO = {"FINALIZADA", "EM_EXECUCAO"}
 
 
 def _norm(texto):
@@ -29,24 +33,51 @@ def classificar(descricao):
     return "Não classificada"
 
 
+def _id_os(doc):
+    return doc.get("id_pedido", str(doc["_id"]))
+
+
+def _mapa_tipo_aparelho():
+    """Tipo do equipamento vem do cadastro de aparelhos quando a OS não traz o campo."""
+    return {
+        a["_id"]: str(a.get("tipo", "")).capitalize()
+        for a in banco_mongodb["aparelhos"].find({}, {"tipo": 1})
+    }
+
+
+def _ordens():
+    return list(banco_mongodb["ordens_servico"].find({}))
+
+
 def carregar_os():
-    sql = text("""
-        SELECT p.id_pedido, p.id_cliente, p.tipo_equipamento, p.descricao_falha,
-               p.data_abertura, p.status_pedido,
-               s.tipo_reparo, s.status_servico,
-               o.valor_final, o.aprovado
-        FROM pedido p
-        LEFT JOIN servico s ON s.id_pedido = p.id_pedido
-        LEFT JOIN orcamento o ON o.id_pedido = p.id_pedido
-    """)
-    df = pd.read_sql(sql, engine, parse_dates=["data_abertura"])
-    df = df.drop_duplicates("id_pedido")
+    tipos = _mapa_tipo_aparelho()
+    linhas = []
+    for d in _ordens():
+        linhas.append({
+            "id_pedido": _id_os(d),
+            "id_cliente": str(d.get("clienteId")),
+            "tipo_equipamento": d.get("tipo_equipamento") or tipos.get(d.get("aparelhoId")),
+            "modelo_equipamento": d.get("modelo_equipamento"),
+            "descricao_falha": d.get("descricaoFalha", ""),
+            "data_abertura": pd.to_datetime(d.get("dataEntrada")),
+            "status_pedido": d.get("status"),
+            # Não existe tipo de reparo no Mongo: usa o componente afetado.
+            "tipo_reparo": d.get("componenteAfetado") or "Não informado",
+            "aprovado": 1 if d.get("status") in STATUS_APROVADO else 0,
+            "valor_final": d.get("custoReal"),
+        })
+    df = pd.DataFrame(linhas)
+    if df.empty:
+        return df
     df["categoria"] = df["descricao_falha"].map(classificar)
-    return df
+    return df.drop_duplicates("id_pedido")
 
 
 def marcar_reincidencia(os_df, dias=180):
     """Reincidente = mesmo cliente e mesma categoria, retorno em até `dias` após a OS anterior."""
+    if os_df.empty:
+        os_df["reincidente"] = pd.Series(dtype=bool)
+        return os_df
     df = os_df.sort_values(["id_cliente", "categoria", "data_abertura"]).copy()
     anterior = df.groupby(["id_cliente", "categoria"])["data_abertura"].shift()
     df["reincidente"] = (df["data_abertura"] - anterior).dt.days.le(dias)
@@ -54,20 +85,28 @@ def marcar_reincidencia(os_df, dias=180):
 
 
 def carregar_pecas():
-    sql = text("""
-        SELECT pc.id_peca, p.id_pedido, p.tipo_equipamento,
-               pc.nome_peca, pc.quantidade, pc.custo_unitario, pc.preco_venda
-        FROM peca pc
-        JOIN servico s ON s.id_servico = pc.id_servico
-        JOIN pedido p ON p.id_pedido = s.id_pedido
-    """)
-    return pd.read_sql(sql, engine)
+    colunas = ["id_pedido", "tipo_equipamento", "nome_peca", "quantidade", "custo_unitario"]
+    tipos = _mapa_tipo_aparelho()
+    linhas = []
+    for d in _ordens():
+        tipo = d.get("tipo_equipamento") or tipos.get(d.get("aparelhoId"))
+        for p in d.get("pecasUtilizadas") or []:
+            linhas.append({
+                "id_pedido": _id_os(d),
+                "tipo_equipamento": tipo,
+                "nome_peca": p.get("nome"),
+                "quantidade": p.get("quantidade", 1),
+                "custo_unitario": p.get("custoUnitario"),
+            })
+    return pd.DataFrame(linhas, columns=colunas)
 
 
 def carregar_pagamentos():
-    sql = text("""
-        SELECT id_pedido, valor_pago, forma_pagamento, data_pagamento
-        FROM pagamento
-        WHERE status_pagamento = 'Confirmado'
-    """)
-    return pd.read_sql(sql, engine, parse_dates=["data_pagamento"])
+    """Faturamento = custo real das OS finalizadas (o Mongo não tem tabela de pagamentos)."""
+    colunas = ["id_pedido", "valor_pago"]
+    linhas = [
+        {"id_pedido": _id_os(d), "valor_pago": d["custoReal"]}
+        for d in _ordens()
+        if d.get("status") == "FINALIZADA" and d.get("custoReal") is not None
+    ]
+    return pd.DataFrame(linhas, columns=colunas)
