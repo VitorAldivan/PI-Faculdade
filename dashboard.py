@@ -35,7 +35,7 @@ with st.sidebar:
     minimo = os_base["data_abertura"].min().date()
     maximo = os_base["data_abertura"].max().date()
     periodo = st.date_input("Período", (minimo, maximo), min_value=minimo, max_value=maximo)
-    cats = st.multiselect("Categoria do defeito", sorted(os_base["categoria"].unique()))
+    cats = st.multiselect("Categoria do defeito", list(dd.CATEGORIAS.keys()))
     tipos = st.multiselect("Tipo de equipamento", sorted(os_base["tipo_equipamento"].dropna().unique()))
 
 os_df = os_base

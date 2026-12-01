@@ -6,13 +6,17 @@ import pandas as pd
 from src.nova_dps.infra.mongodb import banco_mongodb
 
 # Palavras-chave sem acento e em minúsculas. A primeira categoria que casar vence.
+# A busca é por início de palavra (ex.: "esquent" casa "esquenta").
 CATEGORIAS = {
-    "CAT-01 Alimentação": ["nao liga", "dc jack", "bateria", "carga"],
-    "CAT-02 Placa-mãe": ["curto", "19v", "bios", "placa"],
-    "CAT-06 Teclado": ["teclado", "tecla"],
-    "CAT-07 Refrigeração": ["superaquec", "esquent"],
-    "CAT-08 Vídeo e imagem": ["tela", "imagem", "video", "flat"],
-    "CAT-09 Armazenamento": ["ssd", "hd", "lentidao", "nao inicializa"],
+    "CAT-01 Alimentação, energia e carregamento": ["nao liga", "nao carrega", "carregador", "bateria", "dc jack", "carga", "fonte", "queda de energia"],
+    "CAT-02 Placa-mãe e componentes eletrônicos": ["curto", "19v", "bios", "placa"],
+    "CAT-03 Portas, conectores e comunicação": ["conector", "usb", "hdmi", "rj45", "wifi", "wi-fi", "bluetooth"],
+    "CAT-04 Estrutura, carcaça e componentes mecânicos": ["carcaca", "dobradica", "tampa", "carenagem", "trinca na carcaca"],
+    "CAT-05 Componentes adicionais e periféricos internos": ["webcam", "microfone", "alto-falante", "alto falante", "som", "audio"],
+    "CAT-06 Teclado, touchpad e controles": ["teclado", "tecla", "touchpad", "respingo"],
+    "CAT-07 Refrigeração e controle térmico": ["superaquec", "esquent", "cooler", "ventoinha", "calor", "desliga sozinho", "barulho"],
+    "CAT-08 Vídeo e imagem": ["tela", "imagem", "video", "display", "flat", "backlight"],
+    "CAT-09 Armazenamento e memória": ["ssd", "hd", "disco", "memoria", "lento", "lentidao", "travando", "virus", "formatar", "formatacao", "sistema", "windows", "nao inicializa"],
 }
 
 # Status que indicam orçamento aprovado (entra na mediana por reparo).
@@ -28,7 +32,7 @@ def classificar(descricao):
     d = _norm(descricao)
     for categoria, termos in CATEGORIAS.items():
         for termo in termos:
-            if re.search(r"\b" + re.escape(termo) + r"\b", d):
+            if re.search(r"\b" + re.escape(termo), d):
                 return categoria
     return "Não classificada"
 
@@ -96,7 +100,7 @@ def carregar_pecas():
                 "tipo_equipamento": tipo,
                 "nome_peca": p.get("nome"),
                 "quantidade": p.get("quantidade", 1),
-                "custo_unitario": p.get("custoUnitario"),
+                "custo_unitario": p.get("valor"),
             })
     return pd.DataFrame(linhas, columns=colunas)
 
