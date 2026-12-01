@@ -1,4 +1,4 @@
-const banco = db.getSiblingDB("assistencia_tecnica");
+﻿const banco = db.getSiblingDB("assistencia_tecnica");
 
 banco.regras_classificacao.insertMany([
   { palavrasChave: ["bateria", "não carrega", "nao carrega", "viciada", "inchada", "desliga fora da tomada", "só liga na tomada"], categoriaDefeito: "Alimentação e Bateria", componente: "bateria", prioridade: 10, ativo: true },
@@ -176,7 +176,7 @@ banco.ordens_servico.insertMany([
     descricaoFalha: "Bateria não carrega fora da tomada e esquenta perto da dobradiça",
     categoriaDefeito: "Alimentação e Bateria",
     componenteAfetado: "bateria",
-    status: "Finalizado",
+    status: "FINALIZADA",
     dataEntrada: new Date("2026-02-15T09:00:00Z"),
     dataSaida: new Date("2026-02-17T17:00:00Z"),
     custoReal: 380.0,
@@ -206,7 +206,7 @@ banco.ordens_servico.insertMany([
     descricaoFalha: "Lentidão extrema e travamento ao abrir o Windows",
     categoriaDefeito: "Armazenamento",
     componenteAfetado: "ssd",
-    status: "Finalizado",
+    status: "FINALIZADA",
     dataEntrada: new Date("2026-02-20T10:30:00Z"),
     dataSaida: new Date("2026-02-21T16:00:00Z"),
     custoReal: 420.0,
@@ -236,7 +236,7 @@ banco.ordens_servico.insertMany([
     descricaoFalha: "Cooler fazendo muito barulho e desligando em jogos por superaquecimento",
     categoriaDefeito: "Arrefecimento Térmico",
     componenteAfetado: "cooler",
-    status: "Em Andamento",
+    status: "EM_EXECUCAO",
     dataEntrada: new Date("2026-03-01T14:00:00Z"),
     dataSaida: null,
     custoReal: 260.0,
@@ -266,7 +266,7 @@ banco.ordens_servico.insertMany([
     descricaoFalha: "Caiu no chão, tela trincou e não exibe imagem",
     categoriaDefeito: "Display e Vídeo",
     componenteAfetado: "tela",
-    status: "Pendente",
+    status: "ABERTA",
     dataEntrada: new Date("2026-03-05T08:45:00Z"),
     dataSaida: null,
     custoReal: 550.0,
@@ -296,7 +296,7 @@ banco.ordens_servico.insertMany([
     descricaoFalha: "Computador não liga após queda de energia do bairro",
     categoriaDefeito: "Fonte de Alimentação",
     componenteAfetado: "fonte",
-    status: "Pendente",
+    status: "ABERTA",
     dataEntrada: new Date("2026-03-06T11:20:00Z"),
     dataSaida: null,
     custoReal: 280.0,
